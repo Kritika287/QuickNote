@@ -2,7 +2,26 @@ import React from 'react'
 import {Link} from "react-router"
 import { PenSquareIcon, Trash2Icon } from "lucide-react";
 import { formatDate } from "../lib/utils";
-const NoteCard = ({note}) => {
+import toast from "react-hot-toast";
+import api from '../lib/axios';
+const NoteCard = ({note, setNotes}) => {
+  const handleDelete = async (e,id) => {
+    e.preventDefault(); //get rid of navigation behaviour
+
+    if(!window.confirm("Are you sure you want to delete the node")){
+      return;
+    }
+    
+    try{
+      await api.delete(`/notes/${id}`)
+      setNotes((prev) => prev.filter((note) => note._id !== id))
+      toast.success("Note deleted successfully!")
+    }
+    catch(error){
+      console.log("Error in handleDelete", error);
+      toast.error("Failed to delete the note.")
+    }
+  }
   return (
     <Link
     to={`/note/${note._id}`}
